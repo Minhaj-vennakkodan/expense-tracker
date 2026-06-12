@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   FiDollarSign, 
@@ -21,12 +21,14 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useExpense } from '../contexts/ExpenseContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 import './Dashboard.css';
 
 const COLORS = ['#38bdf8', '#22c55e', '#ef4444', '#f59e0b', '#8b5cf6'];
 
 const Dashboard = () => {
   const { transactions } = useExpense();
+  const { currency, currencySymbol } = useCurrency();
 
   // Compute Summary
   const { totalIncome, totalExpense, balance } = useMemo(() => {
@@ -102,12 +104,14 @@ const Dashboard = () => {
     doc.setTextColor(100);
     doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 30);
 
+    const displaySymbol = ['INR', 'AED', 'SAR'].includes(currency) ? `${currency} ` : currencySymbol;
+
     // Summary Box
     doc.setFontSize(12);
     doc.setTextColor(0);
-    doc.text(`Total Income: +$${totalIncome.toFixed(2)}`, 14, 42);
-    doc.text(`Total Expense: -$${totalExpense.toFixed(2)}`, 14, 48);
-    doc.text(`Net Balance: $${balance.toFixed(2)}`, 14, 54);
+    doc.text(`Total Income: +${displaySymbol}${totalIncome.toFixed(2)}`, 14, 42);
+    doc.text(`Total Expense: -${displaySymbol}${totalExpense.toFixed(2)}`, 14, 48);
+    doc.text(`Net Balance: ${displaySymbol}${balance.toFixed(2)}`, 14, 54);
 
     // Transactions Table
     const tableColumn = ["Date", "Description", "Category", "Type", "Amount"];
@@ -119,7 +123,7 @@ const Dashboard = () => {
         t.description || '-',
         t.category,
         t.type === 'income' ? 'Income' : 'Expense',
-        `$${t.amount.toFixed(2)}`
+        `${displaySymbol}${t.amount.toFixed(2)}`
       ];
       tableRows.push(transactionData);
     });
@@ -166,7 +170,7 @@ const Dashboard = () => {
           </div>
           <div className="card-info">
             <h3>Total Balance</h3>
-            <h2>${balance.toFixed(2)}</h2>
+            <h2>{currencySymbol}{balance.toFixed(2)}</h2>
             <span className="trend positive"><FiTrendingUp /> Calculated from data</span>
           </div>
         </div>
@@ -177,7 +181,7 @@ const Dashboard = () => {
           </div>
           <div className="card-info">
             <h3>Total Income</h3>
-            <h2>${totalIncome.toFixed(2)}</h2>
+            <h2>{currencySymbol}{totalIncome.toFixed(2)}</h2>
           </div>
         </div>
 
@@ -187,7 +191,7 @@ const Dashboard = () => {
           </div>
           <div className="card-info">
             <h3>Total Expense</h3>
-            <h2>${totalExpense.toFixed(2)}</h2>
+            <h2>{currencySymbol}{totalExpense.toFixed(2)}</h2>
           </div>
         </div>
       </div>

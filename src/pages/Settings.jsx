@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiUser, FiBell, FiShield, FiMoon, FiLogOut } from 'react-icons/fi';
+import { FiUser, FiBell, FiShield, FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
+import { useCurrency, currencySymbols } from '../contexts/CurrencyContext';
 import './Settings.css';
 
 const Settings = () => {
   const { currentUser, logout } = useAuth();
+  const { currency, changeCurrency } = useCurrency();
   const [notifications, setNotifications] = useState(true);
 
   return (
@@ -71,6 +73,23 @@ const Settings = () => {
                 <input type="checkbox" checked={true} readOnly />
                 <span className="slider round"></span>
               </label>
+            </div>
+            <div className="toggle-group currency-group">
+              <div className="toggle-info">
+                <label>Primary Currency</label>
+                <p>Choose the currency symbol used across the app.</p>
+              </div>
+              <select 
+                value={currency} 
+                onChange={(e) => changeCurrency(e.target.value)}
+                className="currency-select"
+              >
+                {Object.keys(currencySymbols).map((code) => (
+                  <option key={code} value={code}>
+                    {code} ({currencySymbols[code]})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>

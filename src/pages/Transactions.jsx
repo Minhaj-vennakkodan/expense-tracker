@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiPlus, FiTrash2, FiX, FiDownload } from 'react-icons/fi';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useExpense } from '../contexts/ExpenseContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 import './Transactions.css';
 
 const Transactions = () => {
   const { transactions, addTransaction, deleteTransaction } = useExpense();
+  const { currency, currencySymbol } = useCurrency();
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Form State
@@ -56,12 +58,14 @@ const Transactions = () => {
       else totalExpense += t.amount;
     });
 
+    const displaySymbol = ['INR', 'AED', 'SAR'].includes(currency) ? `${currency} ` : currencySymbol;
+
     // Summary Box
     doc.setFontSize(12);
     doc.setTextColor(0);
-    doc.text(`Total Income: +$${totalIncome.toFixed(2)}`, 14, 42);
-    doc.text(`Total Expense: -$${totalExpense.toFixed(2)}`, 14, 48);
-    doc.text(`Net Balance: $${(totalIncome - totalExpense).toFixed(2)}`, 14, 54);
+    doc.text(`Total Income: +${displaySymbol}${totalIncome.toFixed(2)}`, 14, 42);
+    doc.text(`Total Expense: -${displaySymbol}${totalExpense.toFixed(2)}`, 14, 48);
+    doc.text(`Net Balance: ${displaySymbol}${(totalIncome - totalExpense).toFixed(2)}`, 14, 54);
 
     // Transactions Table
     const tableColumn = ["Date", "Description", "Category", "Type", "Amount"];
@@ -73,7 +77,7 @@ const Transactions = () => {
         t.description || '-',
         t.category,
         t.type === 'income' ? 'Income' : 'Expense',
-        `$${t.amount.toFixed(2)}`
+        `${displaySymbol}${t.amount.toFixed(2)}`
       ];
       tableRows.push(transactionData);
     });
@@ -133,7 +137,7 @@ const Transactions = () => {
                   <span className={`category-badge ${t.type}`}>{t.category}</span>
                 </div>
                 <div className={`col amount ${t.type}`}>
-                  {t.type === 'income' ? '+' : '-'}${t.amount.toFixed(2)}
+                  {t.type === 'income' ? '+' : '-'}{currencySymbol}{t.amount.toFixed(2)}
                 </div>
                 <div className="col action-col">
                   <button className="delete-btn" onClick={() => deleteTransaction(t.id)}>
@@ -178,7 +182,7 @@ const Transactions = () => {
               </div>
 
               <div className="form-group">
-                <label>Amount ($)</label>
+                <label>Amount ({currencySymbol})</label>
                 <input 
                   type="number" 
                   step="0.01" 
